@@ -126,6 +126,8 @@ export function StageShell() {
     };
   }, []);
 
+  const followLiveRef = useRef(true);
+
   const broadcastLiveSession = useCallback((live: boolean, maxSlide: number) => {
     const next: LiveSession = { live, maxSlide };
     setLiveSession(next);
@@ -144,7 +146,13 @@ export function StageShell() {
     const applySession = (data: LiveSession) => {
       setLiveSession(data);
       if (data.live) {
-        setCurrentSlide((prev) => (prev > data.maxSlide ? data.maxSlide : prev));
+        setCurrentSlide((prev) => {
+          if (followLiveRef.current || prev > data.maxSlide) {
+            followLiveRef.current = true;
+            return data.maxSlide;
+          }
+          return prev;
+        });
       }
     };
 
@@ -173,7 +181,7 @@ export function StageShell() {
     }
 
     fetchSession();
-    const interval = setInterval(fetchSession, 3000);
+    const interval = setInterval(fetchSession, 2500);
 
     const onStorageSync = (e: StorageEvent) => {
       if (e.key === LIVE_SESSION_STORAGE_KEY && e.newValue) {
@@ -207,6 +215,9 @@ export function StageShell() {
       if (!isFacilitator && liveSession.live && idx > liveSession.maxSlide) {
         return;
       }
+      if (!isFacilitator && liveSession.live) {
+        followLiveRef.current = idx === liveSession.maxSlide;
+      }
       setCurrentSlide(idx);
       if (updateHash && typeof window !== "undefined") {
         window.history.replaceState(null, "", `#${SLIDES[idx].hash}`);
@@ -217,6 +228,19 @@ export function StageShell() {
     },
     [broadcastLiveSession, isFacilitator, liveSession.live, liveSession.maxSlide]
   );
+
+  const jumpToLiveSlide = useCallback(() => {
+    if (!liveSession.live) return;
+    followLiveRef.current = true;
+    setCurrentSlide(liveSession.maxSlide);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(
+        null,
+        "",
+        `#${SLIDES[liveSession.maxSlide].hash}`
+      );
+    }
+  }, [liveSession.live, liveSession.maxSlide]);
 
   const openModal = useCallback((key: string) => {
     setActiveModalKey(key);
@@ -543,17 +567,64 @@ export function StageShell() {
                 Next &rarr;
               </button>
               {!isFacilitator && liveSession.live && (
-                <span
-                  style={{
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: "12px",
-                    color: "#015193",
-                    fontWeight: 700,
-                    marginLeft: "8px",
-                  }}
-                >
-                  Live &middot; Up to Slide {maxAllowedSlide + 1}
-                </span>
+                currentSlide < liveSession.maxSlide ? (
+                  <button
+                    type="button"
+                    onClick={jumpToLiveSlide}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      marginLeft: "10px",
+                      background: "#004FFF",
+                      color: "#FFFFFF",
+                      border: "none",
+                      borderRadius: "9999px",
+                      padding: "5px 14px",
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: "12.5px",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      boxShadow: "0 2px 8px rgba(0, 79, 255, 0.28)",
+                    }}
+                    title="Jump back to the facilitator's current slide"
+                  >
+                    <span
+                      style={{
+                        width: "8px",
+                        height: "8px",
+                        borderRadius: "9999px",
+                        background: "#72D600",
+                        display: "inline-block",
+                      }}
+                    />
+                    Live (Slide {liveSession.maxSlide + 1})
+                  </button>
+                ) : (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      marginLeft: "10px",
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: "12px",
+                      color: "#015193",
+                      fontWeight: 700,
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: "8px",
+                        height: "8px",
+                        borderRadius: "9999px",
+                        background: "#72D600",
+                        display: "inline-block",
+                      }}
+                    />
+                    Live
+                  </span>
+                )
               )}
             </div>
 
