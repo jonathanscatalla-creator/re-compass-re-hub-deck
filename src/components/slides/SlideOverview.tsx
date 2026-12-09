@@ -7,15 +7,19 @@ import { ReiLogo } from "@/components/ReiLogo";
 interface SlideOverviewProps {
   isActive: boolean;
   logoSrc: string | null;
+  isFacilitator: boolean;
   onTriggerLogoUpload: () => void;
   onOpenModal: (key: string) => void;
+  onOpenFacilitatorLogin: () => void;
 }
 
 export function SlideOverview({
   isActive,
   logoSrc,
+  isFacilitator,
   onTriggerLogoUpload,
   onOpenModal,
+  onOpenFacilitatorLogin,
 }: SlideOverviewProps) {
   const [lens, setLens] = useState<AudienceLens>("all");
 

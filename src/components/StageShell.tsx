@@ -757,7 +757,6 @@ export function StageShell() {
                 >
                   <input
                     type="password"
-                    autoFocus
                     value={passcode}
                     onChange={(e) => {
                       setPasscode(e.target.value);
