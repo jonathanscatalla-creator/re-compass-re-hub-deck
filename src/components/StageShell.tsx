@@ -158,13 +158,25 @@ export function StageShell() {
       const slideLabel =
         SLIDES[payload.slideIndex]?.navLabel ||
         `Slide ${payload.slideIndex + 1}`;
+      const authorLabel = payload.author || "Anonymous";
+      const subject = `[REI-PH Deck] New Question/Comment on ${slideLabel}: ${payload.cardTitle}`;
 
-      fetch("/api/feedback", {
+      // Send directly from the browser so FormSubmit receives the real Origin/Referer headers
+      fetch("https://formsubmit.co/ajax/j.catalla@forumforthefuture.org", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify({
-          ...newItem,
-          slideLabel,
+          _subject: subject,
+          _template: "table",
+          _captcha: "false",
+          Slide: slideLabel,
+          Card: payload.cardTitle,
+          From: authorLabel,
+          Message: payload.text,
+          "Submitted At": newItem.createdAt,
         }),
       }).catch(() => {
         // Local storage & facilitator prompt remain active even if offline
