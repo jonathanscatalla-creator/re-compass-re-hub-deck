@@ -154,6 +154,21 @@ export function StageShell() {
       });
 
       setFacilitatorToast(newItem);
+
+      const slideLabel =
+        SLIDES[payload.slideIndex]?.navLabel ||
+        `Slide ${payload.slideIndex + 1}`;
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...newItem,
+          slideLabel,
+        }),
+      }).catch(() => {
+        // Local storage & facilitator prompt remain active even if offline
+      });
     },
     []
   );

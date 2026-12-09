@@ -134,6 +134,31 @@ export function FacilitatorInboxDrawer({
           >
             {copied ? "Copied!" : "Copy All"}
           </button>
+          <a
+            href={`mailto:j.catalla@forumforthefuture.org?subject=${encodeURIComponent(
+              "[REI-PH Deck] Session Questions & Comments Digest"
+            )}&body=${encodeURIComponent(
+              items
+                .map((item) => {
+                  const slideLabel =
+                    SLIDES[item.slideIndex]?.navLabel ||
+                    `Slide ${item.slideIndex + 1}`;
+                  const who = item.author || "Anonymous";
+                  return `[${slideLabel} | ${item.cardTitle}] (${item.kind.toUpperCase()} — ${who}): ${item.text}`;
+                })
+                .join("\n\n")
+            )}`}
+            className="util-btn"
+            style={{
+              fontSize: "12.5px",
+              padding: "5px 10px",
+              textDecoration: "none",
+              display: "inline-flex",
+              alignItems: "center",
+            }}
+          >
+            Email Digest
+          </a>
           <button
             type="button"
             className="util-btn"
