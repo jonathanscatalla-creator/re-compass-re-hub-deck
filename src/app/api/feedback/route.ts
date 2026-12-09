@@ -131,17 +131,49 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // 3. Zero-config default: FormSubmit (no API key or Vercel env vars needed;
+    //    sends a one-time activation link to j.catalla@forumforthefuture.org on first submission)
+    if (!delivered) {
+      const formSubmitRes = await fetch(
+        `https://formsubmit.co/ajax/${encodeURIComponent(recipient)}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            _subject: subject,
+            _template: "table",
+            _captcha: "false",
+            Slide: slideLabel,
+            Card: cardTitle,
+            Type: kindLabel,
+            From: author,
+            Message: text,
+            "Submitted At": timestamp,
+          }),
+        }
+      );
+
+      if (formSubmitRes.ok) {
+        delivered = true;
+        channels.push("formsubmit");
+      } else {
+        const errText = await formSubmitRes.text();
+        console.error(
+          "FormSubmit delivery failed:",
+          formSubmitRes.status,
+          errText
+        );
+      }
+    }
+
     return NextResponse.json({
       ok: true,
       delivered,
       recipient,
       channels,
-      ...(delivered
-        ? {}
-        : {
-            reason:
-              "Email provider not configured. Set RESEND_API_KEY (or FEEDBACK_WEBHOOK_URL) in Vercel Environment Variables.",
-          }),
     });
   } catch (err) {
     console.error("Feedback API error:", err);
