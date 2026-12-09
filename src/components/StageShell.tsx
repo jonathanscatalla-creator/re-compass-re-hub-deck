@@ -37,7 +37,13 @@ function parseFeedback(raw: string | null): CardFeedbackItem[] {
 }
 
 const FACILITATOR_SESSION_KEY = "rei_ph_facilitator_auth_v1";
+const LIVE_SESSION_STORAGE_KEY = "rei_ph_live_session_v1";
 const FACILITATOR_CODE = "REI2026";
+
+interface LiveSession {
+  live: boolean;
+  maxSlide: number;
+}
 
 export function StageShell() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -54,6 +60,11 @@ export function StageShell() {
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [passcode, setPasscode] = useState("");
   const [loginError, setLoginError] = useState(false);
+
+  const [liveSession, setLiveSession] = useState<LiveSession>({
+    live: false,
+    maxSlide: SLIDES.length - 1,
+  });
 
   const [feedbackItems, setFeedbackItems] = useState<CardFeedbackItem[]>([]);
   const [facilitatorToast, setFacilitatorToast] =
@@ -115,13 +126,97 @@ export function StageShell() {
     };
   }, []);
 
-  const goToSlide = useCallback((idx: number, updateHash = true) => {
-    if (idx < 0 || idx >= SLIDES.length) return;
-    setCurrentSlide(idx);
-    if (updateHash && typeof window !== "undefined") {
-      window.history.replaceState(null, "", `#${SLIDES[idx].hash}`);
-    }
+  const broadcastLiveSession = useCallback((live: boolean, maxSlide: number) => {
+    const next: LiveSession = { live, maxSlide };
+    setLiveSession(next);
+    writeStorage(LIVE_SESSION_STORAGE_KEY, JSON.stringify(next));
+    fetch("/api/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: FACILITATOR_CODE, live, maxSlide }),
+    }).catch(() => {});
   }, []);
+
+  // Poll /api/session for real-time facilitator progress when viewing as participant
+  useEffect(() => {
+    if (isFacilitator) return;
+
+    const applySession = (data: LiveSession) => {
+      setLiveSession(data);
+      if (data.live) {
+        setCurrentSlide((prev) => (prev > data.maxSlide ? data.maxSlide : prev));
+      }
+    };
+
+    const fetchSession = () => {
+      fetch("/api/session", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && typeof data.live === "boolean" && typeof data.maxSlide === "number") {
+            applySession({ live: data.live, maxSlide: data.maxSlide });
+          }
+        })
+        .catch(() => {});
+    };
+
+    // Hydrate from localStorage first for instant same-browser sync
+    const localRaw = readStorage(LIVE_SESSION_STORAGE_KEY);
+    if (localRaw) {
+      try {
+        const parsed = JSON.parse(localRaw) as LiveSession;
+        if (typeof parsed.live === "boolean" && typeof parsed.maxSlide === "number") {
+          applySession(parsed);
+        }
+      } catch {
+        // Ignore parse error
+      }
+    }
+
+    fetchSession();
+    const interval = setInterval(fetchSession, 3000);
+
+    const onStorageSync = (e: StorageEvent) => {
+      if (e.key === LIVE_SESSION_STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue) as LiveSession;
+          if (typeof parsed.live === "boolean" && typeof parsed.maxSlide === "number") {
+            applySession(parsed);
+          }
+        } catch {
+          // Ignore parse error
+        }
+      }
+    };
+
+    window.addEventListener("storage", onStorageSync);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("storage", onStorageSync);
+    };
+  }, [isFacilitator]);
+
+  const maxAllowedSlide = isFacilitator
+    ? SLIDES.length - 1
+    : liveSession.live
+      ? liveSession.maxSlide
+      : SLIDES.length - 1;
+
+  const goToSlide = useCallback(
+    (idx: number, updateHash = true) => {
+      if (idx < 0 || idx >= SLIDES.length) return;
+      if (!isFacilitator && liveSession.live && idx > liveSession.maxSlide) {
+        return;
+      }
+      setCurrentSlide(idx);
+      if (updateHash && typeof window !== "undefined") {
+        window.history.replaceState(null, "", `#${SLIDES[idx].hash}`);
+      }
+      if (isFacilitator) {
+        broadcastLiveSession(true, idx);
+      }
+    },
+    [broadcastLiveSession, isFacilitator, liveSession.live, liveSession.maxSlide]
+  );
 
   const openModal = useCallback((key: string) => {
     setActiveModalKey(key);
@@ -335,28 +430,38 @@ export function StageShell() {
           {/* 6px Consortium Gradient Strip */}
           <div className="consortium-strip" />
 
-          {/* Persistent Top Header: Nav Pills Left (Facilitator Only), Official REI Horizontal Logo Top-Right */}
+          {/* Persistent Top Header: Nav Pills Left, Official REI Horizontal Logo Top-Right */}
           <header className="masthead">
-            {isFacilitator ? (
-              <nav
-                className="nav-pills"
-                id="navPills"
-                aria-label="Slide Navigation"
-              >
-                {SLIDES.map((s) => (
+            <nav
+              className="nav-pills"
+              id="navPills"
+              aria-label="Slide Navigation"
+            >
+              {SLIDES.map((s) => {
+                const locked = !isFacilitator && s.index > maxAllowedSlide;
+                return (
                   <button
                     key={s.hash}
                     type="button"
+                    disabled={locked}
                     className={`nav-pill${currentSlide === s.index ? " active" : ""}`}
                     onClick={() => goToSlide(s.index)}
+                    style={
+                      locked
+                        ? { opacity: 0.35, cursor: "not-allowed" }
+                        : undefined
+                    }
+                    title={
+                      locked
+                        ? "Available once the facilitator reaches this slide"
+                        : undefined
+                    }
                   >
                     {s.navLabel}
                   </button>
-                ))}
-              </nav>
-            ) : (
-              <div />
-            )}
+                );
+              })}
+            </nav>
 
             <ReiLogo logoSrc={logoSrc} onTriggerUpload={triggerLogoUpload} />
           </header>
@@ -413,33 +518,46 @@ export function StageShell() {
             />
           </main>
 
-          {/* Bottom Presenter Bar (52px) inside #stage — Facilitator Only */}
-          {isFacilitator && (
-            <footer className="deck-footer">
-              <div className="footer-nav">
-                <button
-                  type="button"
-                  className="step-btn"
-                  id="btnPrev"
-                  disabled={currentSlide === 0}
-                  onClick={() => goToSlide(currentSlide - 1)}
+          {/* Bottom Presenter / Viewer Navigation Bar (52px) inside #stage */}
+          <footer className="deck-footer">
+            <div className="footer-nav">
+              <button
+                type="button"
+                className="step-btn"
+                id="btnPrev"
+                disabled={currentSlide === 0}
+                onClick={() => goToSlide(currentSlide - 1)}
+              >
+                &larr; Prev
+              </button>
+              <span className="slide-counter" id="slideCounter">
+                {currentSlide + 1} / {SLIDES.length}
+              </span>
+              <button
+                type="button"
+                className="step-btn primary"
+                id="btnNext"
+                disabled={currentSlide >= maxAllowedSlide}
+                onClick={() => goToSlide(currentSlide + 1)}
+              >
+                Next &rarr;
+              </button>
+              {!isFacilitator && liveSession.live && (
+                <span
+                  style={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontSize: "12px",
+                    color: "#015193",
+                    fontWeight: 700,
+                    marginLeft: "8px",
+                  }}
                 >
-                  &larr; Prev
-                </button>
-                <span className="slide-counter" id="slideCounter">
-                  {currentSlide + 1} / {SLIDES.length}
+                  Live &middot; Up to Slide {maxAllowedSlide + 1}
                 </span>
-                <button
-                  type="button"
-                  className="step-btn primary"
-                  id="btnNext"
-                  disabled={currentSlide === SLIDES.length - 1}
-                  onClick={() => goToSlide(currentSlide + 1)}
-                >
-                  Next &rarr;
-                </button>
-              </div>
+              )}
+            </div>
 
+            {isFacilitator && (
               <div className="footer-tools">
                 <button
                   type="button"
@@ -510,19 +628,20 @@ export function StageShell() {
                     setNotesOpen(false);
                     setInboxOpen(false);
                     setFacilitatorToast(null);
+                    broadcastLiveSession(false, SLIDES.length - 1);
                     try {
                       window.sessionStorage.removeItem(FACILITATOR_SESSION_KEY);
                     } catch {
                       // Ignore storage errors
                     }
                   }}
-                  title="Exit facilitator mode"
+                  title="Log out of facilitator mode and unlock all slides for viewers"
                 >
-                  Lock
+                  Log Out
                 </button>
               </div>
-            </footer>
-          )}
+            )}
+          </footer>
 
           {/* Facilitator Live Prompt Toast inside #stage */}
           {isFacilitator && facilitatorToast && !printMode && (
@@ -737,6 +856,7 @@ export function StageShell() {
                       setLoginModalOpen(false);
                       setPasscode("");
                       setLoginError(false);
+                      broadcastLiveSession(true, currentSlide);
                       try {
                         window.sessionStorage.setItem(
                           FACILITATOR_SESSION_KEY,
