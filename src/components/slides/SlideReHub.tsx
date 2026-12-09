@@ -18,9 +18,9 @@ interface SlideReHubProps {
 }
 
 const DEFAULT_COLLAGE = [
-  "/assets/PAA photo.jpeg",
-  "/assets/WhatsApp Image 2026-04-15 at 2.39.41 PM.jpeg",
-  "/assets/WhatsApp Image 2026-04-13 at 12.20.44 PM.jpeg",
+  "/assets/paa-photo.jpeg",
+  "/assets/fisherfolk-dialogue.jpeg",
+  "/assets/roundtable-dialogue.jpeg",
 ];
 
 function makeFallbackSvg(title: string, subtitle: string, bg: string): string {
