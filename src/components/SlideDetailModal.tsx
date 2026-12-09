@@ -27,7 +27,6 @@ export function SlideDetailModal({
   onClose,
   onStep,
 }: SlideDetailModalProps) {
-  const [kind, setKind] = useState<"question" | "comment">("question");
   const [author, setAuthor] = useState("");
   const [text, setText] = useState("");
   const [justSubmitted, setJustSubmitted] = useState(false);
@@ -54,7 +53,7 @@ export function SlideDetailModal({
       slideIndex: currentSlide,
       cardKey: activeModalKey,
       cardTitle: modal.title,
-      kind,
+      kind: "comment",
       author: author.trim(),
       text: trimmed,
     });
@@ -128,15 +127,7 @@ export function SlideDetailModal({
                 background: "#FAF6EE",
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "12px",
-                  marginBottom: "12px",
-                }}
-              >
+              <div style={{ marginBottom: "10px" }}>
                 <span
                   style={{
                     fontFamily: "'JetBrains Mono', monospace",
@@ -147,26 +138,8 @@ export function SlideDetailModal({
                     letterSpacing: "0.04em",
                   }}
                 >
-                  Participant Question or Comment
+                  Share a Question or Comment
                 </span>
-                <div className="seg-toggle" role="group" aria-label="Feedback type">
-                  <button
-                    type="button"
-                    className={`seg-btn${kind === "question" ? " active" : ""}`}
-                    onClick={() => setKind("question")}
-                    style={{ padding: "4px 12px", fontSize: "13px" }}
-                  >
-                    Question
-                  </button>
-                  <button
-                    type="button"
-                    className={`seg-btn${kind === "comment" ? " active" : ""}`}
-                    onClick={() => setKind("comment")}
-                    style={{ padding: "4px 12px", fontSize: "13px" }}
-                  >
-                    Comment
-                  </button>
-                </div>
               </div>
 
               <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -191,11 +164,7 @@ export function SlideDetailModal({
                   rows={2}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder={
-                    kind === "question"
-                      ? "Type your question for the facilitator..."
-                      : "Share a comment, insight, or suggestion on this topic..."
-                  }
+                  placeholder="Type your question or comment for the facilitator..."
                   aria-label="Question or comment text"
                   style={{
                     width: "100%",
@@ -219,7 +188,7 @@ export function SlideDetailModal({
                     }}
                   >
                     {justSubmitted
-                      ? "Saved & facilitator notified!"
+                      ? "Submitted & facilitator notified!"
                       : "Stored locally & alerts the facilitator"}
                   </span>
                   <button
@@ -228,7 +197,7 @@ export function SlideDetailModal({
                     disabled={!text.trim()}
                     style={{ padding: "7px 18px", fontSize: "14px" }}
                   >
-                    Send {kind === "question" ? "Question" : "Comment"}
+                    Submit
                   </button>
                 </div>
               </form>
