@@ -1,22 +1,39 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { SLIDES, SLIDE_MODAL_GROUPS, STORAGE_KEYS } from "@/data/deckData";
+import {
+  CardFeedbackItem,
+  SLIDES,
+  SLIDE_MODAL_GROUPS,
+  STORAGE_KEYS,
+} from "@/data/deckData";
 import { useStageScale } from "@/hooks/useStageScale";
 import {
   readImageFile,
   readStorage,
+  removeStorage,
   writeStorage,
 } from "@/hooks/useDeckStorage";
 import { ReiLogo } from "@/components/ReiLogo";
 import { SlideDetailModal } from "@/components/SlideDetailModal";
 import { SpeakerNotesDrawer } from "@/components/SpeakerNotesDrawer";
+import { FacilitatorInboxDrawer } from "@/components/FacilitatorInboxDrawer";
 import { SlideOverview } from "@/components/slides/SlideOverview";
 import { SlideReCompass } from "@/components/slides/SlideReCompass";
 import { SlideReHub } from "@/components/slides/SlideReHub";
 import { SlideSynergy } from "@/components/slides/SlideSynergy";
 import { SlidePlans2027 } from "@/components/slides/SlidePlans2027";
 import { SlideCollaboration } from "@/components/slides/SlideCollaboration";
+
+function parseFeedback(raw: string | null): CardFeedbackItem[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export function StageShell() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -25,8 +42,13 @@ export function StageShell() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeModalKey, setActiveModalKey] = useState<string | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [inboxOpen, setInboxOpen] = useState(false);
   const [printMode, setPrintMode] = useState(false);
   const [logoSrc, setLogoSrc] = useState<string | null>(null);
+
+  const [feedbackItems, setFeedbackItems] = useState<CardFeedbackItem[]>([]);
+  const [facilitatorToast, setFacilitatorToast] =
+    useState<CardFeedbackItem | null>(null);
 
   useStageScale(stageRef, printMode);
 
@@ -38,10 +60,13 @@ export function StageShell() {
     };
   }, [printMode]);
 
-  // Hydrate logo, ?print=1, and URL hash on mount
+  // Hydrate logo, feedback items, ?print=1, URL hash, and cross-tab storage sync
   useEffect(() => {
     const savedLogo = readStorage(STORAGE_KEYS.LOGO);
     if (savedLogo) setLogoSrc(savedLogo);
+
+    const savedFeedback = parseFeedback(readStorage(STORAGE_KEYS.CARD_COMMENTS));
+    if (savedFeedback.length > 0) setFeedbackItems(savedFeedback);
 
     const params = new URLSearchParams(window.location.search);
     if (params.get("print") === "1") {
@@ -54,9 +79,23 @@ export function StageShell() {
       if (idx >= 0) setCurrentSlide(idx);
     };
 
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEYS.CARD_COMMENTS) {
+        const updated = parseFeedback(e.newValue);
+        setFeedbackItems(updated);
+        if (updated.length > 0 && !updated[0].read) {
+          setFacilitatorToast(updated[0]);
+        }
+      }
+    };
+
     syncHash();
     window.addEventListener("hashchange", syncHash);
-    return () => window.removeEventListener("hashchange", syncHash);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("hashchange", syncHash);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   const goToSlide = useCallback((idx: number, updateHash = true) => {
@@ -89,6 +128,57 @@ export function StageShell() {
       });
     },
     [currentSlide]
+  );
+
+  const handleSubmitFeedback = useCallback(
+    (payload: {
+      slideIndex: number;
+      cardKey: string;
+      cardTitle: string;
+      kind: "question" | "comment";
+      author: string;
+      text: string;
+    }) => {
+      const newItem: CardFeedbackItem = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        ...payload,
+        createdAt: new Date().toISOString(),
+        read: false,
+      };
+
+      setFeedbackItems((prev) => {
+        const next = [newItem, ...prev];
+        writeStorage(STORAGE_KEYS.CARD_COMMENTS, JSON.stringify(next));
+        return next;
+      });
+
+      setFacilitatorToast(newItem);
+    },
+    []
+  );
+
+  const handleMarkAllRead = useCallback(() => {
+    setFeedbackItems((prev) => {
+      const next = prev.map((item) => ({ ...item, read: true }));
+      writeStorage(STORAGE_KEYS.CARD_COMMENTS, JSON.stringify(next));
+      return next;
+    });
+    setFacilitatorToast(null);
+  }, []);
+
+  const handleClearAllFeedback = useCallback(() => {
+    setFeedbackItems([]);
+    removeStorage(STORAGE_KEYS.CARD_COMMENTS);
+    setFacilitatorToast(null);
+  }, []);
+
+  const handleJumpToCard = useCallback(
+    (slideIndex: number, cardKey: string) => {
+      setInboxOpen(false);
+      goToSlide(slideIndex);
+      setActiveModalKey(cardKey);
+    },
+    [goToSlide]
   );
 
   const togglePrint = useCallback(() => {
@@ -127,6 +217,7 @@ export function StageShell() {
       if (e.key === "Escape") {
         setActiveModalKey(null);
         setNotesOpen(false);
+        setInboxOpen(false);
         return;
       }
 
@@ -143,6 +234,7 @@ export function StageShell() {
         e.preventDefault();
         goToSlide(currentSlide - 1);
       } else if (e.key.toLowerCase() === "n") {
+        setInboxOpen(false);
         setNotesOpen((prev) => !prev);
       } else if (e.key.toLowerCase() === "p") {
         togglePrint();
@@ -166,6 +258,8 @@ export function StageShell() {
     toggleFullscreen,
     togglePrint,
   ]);
+
+  const unreadCount = feedbackItems.filter((i) => !i.read).length;
 
   return (
     <>
@@ -280,9 +374,33 @@ export function StageShell() {
             <div className="footer-tools">
               <button
                 type="button"
+                className={`util-btn${inboxOpen || unreadCount > 0 ? " active" : ""}`}
+                id="btnFeedbackInbox"
+                onClick={() => {
+                  setNotesOpen(false);
+                  setInboxOpen((prev) => !prev);
+                  setFacilitatorToast(null);
+                }}
+                style={
+                  unreadCount > 0
+                    ? {
+                        background: "#004FFF",
+                        color: "#FFFFFF",
+                        borderColor: "#004FFF",
+                      }
+                    : undefined
+                }
+              >
+                Feedback{unreadCount > 0 ? ` (${unreadCount} new)` : feedbackItems.length > 0 ? ` (${feedbackItems.length})` : ""}
+              </button>
+              <button
+                type="button"
                 className={`util-btn${notesOpen ? " active" : ""}`}
                 id="btnNotes"
-                onClick={() => setNotesOpen((prev) => !prev)}
+                onClick={() => {
+                  setInboxOpen(false);
+                  setNotesOpen((prev) => !prev);
+                }}
               >
                 Notes (N)
               </button>
@@ -313,10 +431,135 @@ export function StageShell() {
             </div>
           </footer>
 
+          {/* Facilitator Live Prompt Toast inside #stage */}
+          {facilitatorToast && !printMode && (
+            <div
+              role="status"
+              aria-live="polite"
+              style={{
+                position: "absolute",
+                top: "74px",
+                right: "28px",
+                zIndex: 1200,
+                width: "420px",
+                background: "#192B41",
+                color: "#FFFFFF",
+                borderRadius: "12px",
+                borderLeft: "5px solid #72D600",
+                boxShadow: "0 14px 32px rgba(25, 43, 65, 0.34)",
+                padding: "14px 16px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: "10px",
+                  marginBottom: "6px",
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    color: "#A6F04A",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  Facilitator Prompt &middot; New{" "}
+                  {facilitatorToast.kind === "question" ? "Question" : "Comment"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFacilitatorToast(null)}
+                  aria-label="Dismiss prompt"
+                  style={{
+                    background: "none",
+                    border: "none",
+                    color: "#B8CCE0",
+                    fontSize: "18px",
+                    cursor: "pointer",
+                    lineHeight: 1,
+                  }}
+                >
+                  &times;
+                </button>
+              </div>
+              <div
+                style={{
+                  fontSize: "13.5px",
+                  fontWeight: 700,
+                  marginBottom: "4px",
+                  color: "#E6F0F8",
+                }}
+              >
+                {SLIDES[facilitatorToast.slideIndex]?.navLabel} &middot;{" "}
+                {facilitatorToast.cardTitle} (
+                {facilitatorToast.author || "Anonymous"})
+              </div>
+              <p
+                style={{
+                  margin: "0 0 10px 0",
+                  fontSize: "14px",
+                  color: "#D4E3F0",
+                  lineHeight: 1.4,
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
+                }}
+              >
+                {facilitatorToast.text}
+              </p>
+              <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+                <button
+                  type="button"
+                  onClick={() => setFacilitatorToast(null)}
+                  style={{
+                    background: "rgba(255,255,255,0.12)",
+                    border: "none",
+                    color: "#FFFFFF",
+                    borderRadius: "6px",
+                    padding: "5px 10px",
+                    fontSize: "12.5px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Dismiss
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveModalKey(null);
+                    setNotesOpen(false);
+                    setInboxOpen(true);
+                    setFacilitatorToast(null);
+                  }}
+                  style={{
+                    background: "#72D600",
+                    border: "none",
+                    color: "#192B41",
+                    fontWeight: 800,
+                    borderRadius: "6px",
+                    padding: "5px 12px",
+                    fontSize: "12.5px",
+                    cursor: "pointer",
+                  }}
+                >
+                  View in Inbox
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* SlideDetailModal inside #stage */}
           <SlideDetailModal
             activeModalKey={activeModalKey}
             currentSlide={currentSlide}
+            feedbackItems={feedbackItems}
+            onSubmitFeedback={handleSubmitFeedback}
             onClose={closeModal}
             onStep={stepModal}
           />
@@ -326,6 +569,16 @@ export function StageShell() {
             isOpen={notesOpen}
             currentSlide={currentSlide}
             onClose={() => setNotesOpen(false)}
+          />
+
+          {/* Facilitator Feedback Inbox Drawer inside #stage */}
+          <FacilitatorInboxDrawer
+            isOpen={inboxOpen}
+            items={feedbackItems}
+            onClose={() => setInboxOpen(false)}
+            onMarkAllRead={handleMarkAllRead}
+            onClearAll={handleClearAllFeedback}
+            onJumpToCard={handleJumpToCard}
           />
         </div>
       </div>

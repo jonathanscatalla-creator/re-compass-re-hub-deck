@@ -10,7 +10,20 @@ export const STORAGE_KEYS = {
   COLLAGE_2: "rei_ph_deck_collage_2_v1",
   COLLAGE_3: "rei_ph_deck_collage_3_v1",
   FIELD_CAPTION: "rei_ph_deck_field_caption_v1",
+  CARD_COMMENTS: "rei_ph_deck_card_comments_v1",
 } as const;
+
+export interface CardFeedbackItem {
+  id: string;
+  slideIndex: number;
+  cardKey: string;
+  cardTitle: string;
+  kind: "question" | "comment";
+  author: string;
+  text: string;
+  createdAt: string;
+  read: boolean;
+}
 
 export const DEFAULT_DEMO_URL = "https://re-compass.vercel.app/";
 
