@@ -222,6 +222,31 @@ export function SlideOverview({
           </div>
         </div>
       </div>
+
+      {!isFacilitator && (
+        <button
+          type="button"
+          onClick={onOpenFacilitatorLogin}
+          aria-label="Facilitator login"
+          style={{
+            position: "absolute",
+            right: "18px",
+            bottom: "10px",
+            background: "transparent",
+            border: "none",
+            color: "rgba(25, 43, 65, 0.38)",
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: "11.5px",
+            fontWeight: 600,
+            letterSpacing: "0.03em",
+            cursor: "pointer",
+            padding: "4px 8px",
+            borderRadius: "6px",
+          }}
+        >
+          Facilitator
+        </button>
+      )}
     </section>
   );
 }

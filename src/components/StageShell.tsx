@@ -36,6 +36,9 @@ function parseFeedback(raw: string | null): CardFeedbackItem[] {
   }
 }
 
+const FACILITATOR_SESSION_KEY = "rei_ph_facilitator_auth_v1";
+const FACILITATOR_CODE = "REI2026";
+
 export function StageShell() {
   const stageRef = useRef<HTMLDivElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -46,6 +49,11 @@ export function StageShell() {
   const [inboxOpen, setInboxOpen] = useState(false);
   const [printMode, setPrintMode] = useState(false);
   const [logoSrc, setLogoSrc] = useState<string | null>(null);
+
+  const [isFacilitator, setIsFacilitator] = useState(false);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [passcode, setPasscode] = useState("");
+  const [loginError, setLoginError] = useState(false);
 
   const [feedbackItems, setFeedbackItems] = useState<CardFeedbackItem[]>([]);
   const [facilitatorToast, setFacilitatorToast] =
@@ -61,8 +69,16 @@ export function StageShell() {
     };
   }, [printMode]);
 
-  // Hydrate logo, feedback items, ?print=1, URL hash, and cross-tab storage sync
+  // Hydrate logo, feedback items, facilitator session, ?print=1, URL hash, and cross-tab storage sync
   useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(FACILITATOR_SESSION_KEY) === "1") {
+        setIsFacilitator(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
     const savedLogo = readStorage(STORAGE_KEYS.LOGO);
     if (savedLogo) setLogoSrc(savedLogo);
 
@@ -246,6 +262,7 @@ export function StageShell() {
         setActiveModalKey(null);
         setNotesOpen(false);
         setInboxOpen(false);
+        setLoginModalOpen(false);
         return;
       }
 
@@ -254,6 +271,8 @@ export function StageShell() {
         if (e.key === "ArrowLeft") stepModal(-1);
         return;
       }
+
+      if (!isFacilitator) return;
 
       if (e.key === " " || e.key === "ArrowRight") {
         e.preventDefault();
@@ -282,6 +301,7 @@ export function StageShell() {
     activeModalKey,
     currentSlide,
     goToSlide,
+    isFacilitator,
     stepModal,
     toggleFullscreen,
     togglePrint,
@@ -315,20 +335,28 @@ export function StageShell() {
           {/* 6px Consortium Gradient Strip */}
           <div className="consortium-strip" />
 
-          {/* Persistent Top Header: Nav Pills Left, Official REI Horizontal Logo Top-Right */}
+          {/* Persistent Top Header: Nav Pills Left (Facilitator Only), Official REI Horizontal Logo Top-Right */}
           <header className="masthead">
-            <nav className="nav-pills" id="navPills" aria-label="Slide Navigation">
-              {SLIDES.map((s) => (
-                <button
-                  key={s.hash}
-                  type="button"
-                  className={`nav-pill${currentSlide === s.index ? " active" : ""}`}
-                  onClick={() => goToSlide(s.index)}
-                >
-                  {s.navLabel}
-                </button>
-              ))}
-            </nav>
+            {isFacilitator ? (
+              <nav
+                className="nav-pills"
+                id="navPills"
+                aria-label="Slide Navigation"
+              >
+                {SLIDES.map((s) => (
+                  <button
+                    key={s.hash}
+                    type="button"
+                    className={`nav-pill${currentSlide === s.index ? " active" : ""}`}
+                    onClick={() => goToSlide(s.index)}
+                  >
+                    {s.navLabel}
+                  </button>
+                ))}
+              </nav>
+            ) : (
+              <div />
+            )}
 
             <ReiLogo logoSrc={logoSrc} onTriggerUpload={triggerLogoUpload} />
           </header>
@@ -338,8 +366,14 @@ export function StageShell() {
             <SlideOverview
               isActive={currentSlide === 0}
               logoSrc={logoSrc}
+              isFacilitator={isFacilitator}
               onTriggerLogoUpload={triggerLogoUpload}
               onOpenModal={openModal}
+              onOpenFacilitatorLogin={() => {
+                setPasscode("");
+                setLoginError(false);
+                setLoginModalOpen(true);
+              }}
             />
             <SlidePortfolio
               isActive={currentSlide === 1}
@@ -379,94 +413,119 @@ export function StageShell() {
             />
           </main>
 
-          {/* Bottom Presenter Bar (52px) inside #stage */}
-          <footer className="deck-footer">
-            <div className="footer-nav">
-              <button
-                type="button"
-                className="step-btn"
-                id="btnPrev"
-                disabled={currentSlide === 0}
-                onClick={() => goToSlide(currentSlide - 1)}
-              >
-                &larr; Prev
-              </button>
-              <span className="slide-counter" id="slideCounter">
-                {currentSlide + 1} / {SLIDES.length}
-              </span>
-              <button
-                type="button"
-                className="step-btn primary"
-                id="btnNext"
-                disabled={currentSlide === SLIDES.length - 1}
-                onClick={() => goToSlide(currentSlide + 1)}
-              >
-                Next &rarr;
-              </button>
-            </div>
+          {/* Bottom Presenter Bar (52px) inside #stage — Facilitator Only */}
+          {isFacilitator && (
+            <footer className="deck-footer">
+              <div className="footer-nav">
+                <button
+                  type="button"
+                  className="step-btn"
+                  id="btnPrev"
+                  disabled={currentSlide === 0}
+                  onClick={() => goToSlide(currentSlide - 1)}
+                >
+                  &larr; Prev
+                </button>
+                <span className="slide-counter" id="slideCounter">
+                  {currentSlide + 1} / {SLIDES.length}
+                </span>
+                <button
+                  type="button"
+                  className="step-btn primary"
+                  id="btnNext"
+                  disabled={currentSlide === SLIDES.length - 1}
+                  onClick={() => goToSlide(currentSlide + 1)}
+                >
+                  Next &rarr;
+                </button>
+              </div>
 
-            <div className="footer-tools">
-              <button
-                type="button"
-                className={`util-btn${inboxOpen || unreadCount > 0 ? " active" : ""}`}
-                id="btnFeedbackInbox"
-                onClick={() => {
-                  setNotesOpen(false);
-                  setInboxOpen((prev) => !prev);
-                  setFacilitatorToast(null);
-                }}
-                style={
-                  unreadCount > 0
-                    ? {
-                        background: "#004FFF",
-                        color: "#FFFFFF",
-                        borderColor: "#004FFF",
-                      }
-                    : undefined
-                }
-              >
-                Feedback{unreadCount > 0 ? ` (${unreadCount} new)` : feedbackItems.length > 0 ? ` (${feedbackItems.length})` : ""}
-              </button>
-              <button
-                type="button"
-                className={`util-btn${notesOpen ? " active" : ""}`}
-                id="btnNotes"
-                onClick={() => {
-                  setInboxOpen(false);
-                  setNotesOpen((prev) => !prev);
-                }}
-              >
-                Notes (N)
-              </button>
-              <button
-                type="button"
-                className="util-btn"
-                id="btnLoadLogo"
-                onClick={triggerLogoUpload}
-              >
-                Load Logo
-              </button>
-              <button
-                type="button"
-                className={`util-btn${printMode ? " active" : ""}`}
-                id="btnPrint"
-                onClick={togglePrint}
-              >
-                Print/PDF (P)
-              </button>
-              <button
-                type="button"
-                className="util-btn"
-                id="btnFullscreen"
-                onClick={toggleFullscreen}
-              >
-                Fullscreen (F)
-              </button>
-            </div>
-          </footer>
+              <div className="footer-tools">
+                <button
+                  type="button"
+                  className={`util-btn${inboxOpen || unreadCount > 0 ? " active" : ""}`}
+                  id="btnFeedbackInbox"
+                  onClick={() => {
+                    setNotesOpen(false);
+                    setInboxOpen((prev) => !prev);
+                    setFacilitatorToast(null);
+                  }}
+                  style={
+                    unreadCount > 0
+                      ? {
+                          background: "#004FFF",
+                          color: "#FFFFFF",
+                          borderColor: "#004FFF",
+                        }
+                      : undefined
+                  }
+                >
+                  Feedback
+                  {unreadCount > 0
+                    ? ` (${unreadCount} new)`
+                    : feedbackItems.length > 0
+                      ? ` (${feedbackItems.length})`
+                      : ""}
+                </button>
+                <button
+                  type="button"
+                  className={`util-btn${notesOpen ? " active" : ""}`}
+                  id="btnNotes"
+                  onClick={() => {
+                    setInboxOpen(false);
+                    setNotesOpen((prev) => !prev);
+                  }}
+                >
+                  Notes (N)
+                </button>
+                <button
+                  type="button"
+                  className="util-btn"
+                  id="btnLoadLogo"
+                  onClick={triggerLogoUpload}
+                >
+                  Load Logo
+                </button>
+                <button
+                  type="button"
+                  className={`util-btn${printMode ? " active" : ""}`}
+                  id="btnPrint"
+                  onClick={togglePrint}
+                >
+                  Print/PDF (P)
+                </button>
+                <button
+                  type="button"
+                  className="util-btn"
+                  id="btnFullscreen"
+                  onClick={toggleFullscreen}
+                >
+                  Fullscreen (F)
+                </button>
+                <button
+                  type="button"
+                  className="util-btn"
+                  onClick={() => {
+                    setIsFacilitator(false);
+                    setNotesOpen(false);
+                    setInboxOpen(false);
+                    setFacilitatorToast(null);
+                    try {
+                      window.sessionStorage.removeItem(FACILITATOR_SESSION_KEY);
+                    } catch {
+                      // Ignore storage errors
+                    }
+                  }}
+                  title="Exit facilitator mode"
+                >
+                  Lock
+                </button>
+              </div>
+            </footer>
+          )}
 
           {/* Facilitator Live Prompt Toast inside #stage */}
-          {facilitatorToast && !printMode && (
+          {isFacilitator && facilitatorToast && !printMode && (
             <div
               role="status"
               aria-live="polite"
@@ -598,22 +657,161 @@ export function StageShell() {
             onStep={stepModal}
           />
 
-          {/* Speaker Notes Drawer inside #stage */}
-          <SpeakerNotesDrawer
-            isOpen={notesOpen}
-            currentSlide={currentSlide}
-            onClose={() => setNotesOpen(false)}
-          />
+          {/* Speaker Notes Drawer inside #stage (Facilitator Only) */}
+          {isFacilitator && (
+            <SpeakerNotesDrawer
+              isOpen={notesOpen}
+              currentSlide={currentSlide}
+              onClose={() => setNotesOpen(false)}
+            />
+          )}
 
-          {/* Facilitator Feedback Inbox Drawer inside #stage */}
-          <FacilitatorInboxDrawer
-            isOpen={inboxOpen}
-            items={feedbackItems}
-            onClose={() => setInboxOpen(false)}
-            onMarkAllRead={handleMarkAllRead}
-            onClearAll={handleClearAllFeedback}
-            onJumpToCard={handleJumpToCard}
-          />
+          {/* Facilitator Feedback Inbox Drawer inside #stage (Facilitator Only) */}
+          {isFacilitator && (
+            <FacilitatorInboxDrawer
+              isOpen={inboxOpen}
+              items={feedbackItems}
+              onClose={() => setInboxOpen(false)}
+              onMarkAllRead={handleMarkAllRead}
+              onClearAll={handleClearAllFeedback}
+              onJumpToCard={handleJumpToCard}
+            />
+          )}
+
+          {/* Facilitator Passcode Modal */}
+          {loginModalOpen && (
+            <div
+              className="modal-backdrop open"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Facilitator Login"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setLoginModalOpen(false);
+              }}
+            >
+              <div
+                className="modal-box"
+                style={{ maxWidth: "420px", padding: "24px 28px" }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: "14px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      fontFamily: "'Barlow', sans-serif",
+                      fontSize: "22px",
+                      fontWeight: 800,
+                      color: "#192B41",
+                      margin: 0,
+                    }}
+                  >
+                    Facilitator Access
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setLoginModalOpen(false)}
+                    aria-label="Close login"
+                    style={{
+                      background: "none",
+                      border: "none",
+                      fontSize: "24px",
+                      color: "#5D6D7E",
+                      cursor: "pointer",
+                      lineHeight: 1,
+                    }}
+                  >
+                    &times;
+                  </button>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (passcode.trim() === FACILITATOR_CODE) {
+                      setIsFacilitator(true);
+                      setLoginModalOpen(false);
+                      setPasscode("");
+                      setLoginError(false);
+                      try {
+                        window.sessionStorage.setItem(
+                          FACILITATOR_SESSION_KEY,
+                          "1"
+                        );
+                      } catch {
+                        // Ignore storage errors
+                      }
+                    } else {
+                      setLoginError(true);
+                    }
+                  }}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "12px",
+                  }}
+                >
+                  <input
+                    type="password"
+                    autoFocus
+                    value={passcode}
+                    onChange={(e) => {
+                      setPasscode(e.target.value);
+                      setLoginError(false);
+                    }}
+                    placeholder="Enter facilitator code"
+                    aria-label="Facilitator code"
+                    style={{
+                      width: "100%",
+                      padding: "10px 14px",
+                      borderRadius: "8px",
+                      border: loginError
+                        ? "1.5px solid #C0392B"
+                        : "1.5px solid #D4CEC2",
+                      fontSize: "16px",
+                      color: "#192B41",
+                      fontFamily: "'Nunito Sans', sans-serif",
+                    }}
+                  />
+                  {loginError && (
+                    <span
+                      style={{
+                        fontFamily: "'JetBrains Mono', monospace",
+                        fontSize: "12.5px",
+                        color: "#C0392B",
+                        fontWeight: 700,
+                      }}
+                    >
+                      Incorrect code. Please try again.
+                    </span>
+                  )}
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "flex-end",
+                      gap: "8px",
+                      marginTop: "4px",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="step-btn"
+                      onClick={() => setLoginModalOpen(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button type="submit" className="step-btn primary">
+                      Unlock
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </>
