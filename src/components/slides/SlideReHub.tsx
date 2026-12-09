@@ -197,7 +197,7 @@ export function SlideReHub({
       />
 
       <div className="print-slide-header">
-        <span className="mono-tag tag-teal">03 / 06 · RE Hub</span>
+        <span className="mono-tag tag-teal">04 / 07 · RE Hub</span>
         <ReiLogo logoSrc={logoSrc} onTriggerUpload={onTriggerLogoUpload} />
       </div>
 

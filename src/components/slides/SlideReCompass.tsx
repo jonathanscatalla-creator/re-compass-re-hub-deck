@@ -141,7 +141,7 @@ export function SlideReCompass({
       />
 
       <div className="print-slide-header">
-        <span className="mono-tag tag-blue">02 / 06 · RE Compass</span>
+        <span className="mono-tag tag-blue">03 / 07 · RE Compass</span>
         <ReiLogo logoSrc={logoSrc} onTriggerUpload={onTriggerLogoUpload} />
       </div>
 

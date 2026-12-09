@@ -33,7 +33,7 @@ export function SlideSynergy({
     >
       <div className="print-slide-header">
         <span className="mono-tag tag-green">
-          04 / 06 · Synergy &amp; Landscapes
+          05 / 07 · Synergy &amp; Landscapes
         </span>
         <ReiLogo logoSrc={logoSrc} onTriggerUpload={onTriggerLogoUpload} />
       </div>

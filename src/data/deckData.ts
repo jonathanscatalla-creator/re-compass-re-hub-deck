@@ -43,48 +43,56 @@ export const SLIDES: SlideMeta[] = [
     index: 0,
     hash: "overview",
     navLabel: "1. Overview",
-    printTag: "01 / 06 · Overview",
+    printTag: "01 / 07 · Overview & REI History",
     printTagClass: "tag-navy",
   },
   {
     index: 1,
-    hash: "re-compass",
-    navLabel: "2. RE Compass",
-    printTag: "02 / 06 · RE Compass",
-    printTagClass: "tag-blue",
+    hash: "portfolio",
+    navLabel: "2. 6 Prototypes",
+    printTag: "02 / 07 · 6-Prototype Portfolio",
+    printTagClass: "tag-ochre",
   },
   {
     index: 2,
-    hash: "re-hub",
-    navLabel: "3. RE Hub",
-    printTag: "03 / 06 · RE Hub",
-    printTagClass: "tag-teal",
-  },
-  {
-    index: 3,
-    hash: "synergy",
-    navLabel: "4. Synergy",
-    printTag: "04 / 06 · Synergy & Landscapes",
-    printTagClass: "tag-green",
-  },
-  {
-    index: 4,
-    hash: "plans-2027",
-    navLabel: "5. 2027 Roadmap",
-    printTag: "05 / 06 · 2027 Roadmap",
+    hash: "re-compass",
+    navLabel: "3. RE Compass",
+    printTag: "03 / 07 · RE Compass",
     printTagClass: "tag-blue",
   },
   {
+    index: 3,
+    hash: "re-hub",
+    navLabel: "4. RE Hub",
+    printTag: "04 / 07 · RE Hub",
+    printTagClass: "tag-teal",
+  },
+  {
+    index: 4,
+    hash: "synergy",
+    navLabel: "5. Synergy",
+    printTag: "05 / 07 · Synergy & Landscapes",
+    printTagClass: "tag-green",
+  },
+  {
     index: 5,
+    hash: "plans-2027",
+    navLabel: "6. 2027–2029",
+    printTag: "06 / 07 · 2027–2029 Horizon",
+    printTagClass: "tag-blue",
+  },
+  {
+    index: 6,
     hash: "collaboration",
-    navLabel: "6. Collaboration",
-    printTag: "06 / 06 · Collaboration",
+    navLabel: "7. Collaboration",
+    printTag: "07 / 07 · Collaboration",
     printTagClass: "tag-green",
   },
 ];
 
 export const SLIDE_MODAL_GROUPS: string[][] = [
   ["s1-gap", "s1-compass", "s1-hub"],
+  ["pf-1", "pf-2", "pf-3", "pf-4", "pf-5", "pf-6"],
   ["rc-1", "rc-2", "rc-3", "rc-4", "rc-5", "rc-6"],
   ["rh-1", "rh-2", "rh-3", "rh-4", "rh-5", "rh-6"],
   ["geo-smb", "geo-guimaras", "geo-laguna", "geo-agro"],
@@ -100,12 +108,12 @@ export interface ModalEntry {
 
 export const MODAL_DATA: Record<string, ModalEntry> = {
   "s1-gap": {
-    tag: "Slide 1 · The Structural Gap",
-    title: "Spatial Friction Slows Clean Energy",
+    tag: "Slide 1 · REI History & Structural Gap",
+    title: "Spatial Friction & Equipment Waste Slow Clean Energy",
     body: `<ul>
-      <li><strong>National Clean Energy Targets:</strong> Under the Philippine Energy Plan (PEP) 2023&ndash;2050, the Philippines targets 35% renewable energy by 2030 and 50% by 2040.</li>
-      <li><strong>Overlapping Mandates &amp; Blind Velocity:</strong> Approximately 56% of Competitive Renewable Energy Zones (CREZ) overlap ancestral domains, ~70 GW of offshore wind service contracts are advancing without an adopted National Marine Spatial Plan (MSP), and nearly 5 GW of projects have faced delays due to spatial friction.</li>
-      <li><strong>Local Planning Disconnect:</strong> Only 37% of LGUs have integrated local development plans into their Comprehensive Land Use Plans (CLUPs).</li>
+      <li><strong>REI Origins &amp; Regional Reach:</strong> Launched in <strong>India in 2021</strong> and the <strong>Philippines in 2023</strong>, the Philippine collaboration now unites <strong>50+ organizations</strong> across developers, financiers, manufacturers, buyers, civil society, and policymakers.</li>
+      <li><strong>Philippines-First Southeast Asia Strategy:</strong> Demonstrating what works in the Philippines informs work across Southeast Asia&mdash;exploring how Singapore-based financiers, buyers, and infrastructure providers can support responsible practices, with Indonesia or Malaysia as possible future country initiatives (not confirmed launches).</li>
+      <li><strong>Overlapping Mandates &amp; Waste Risks:</strong> Under PEP 2023&ndash;2050 (35% RE by 2030; 50% by 2040), ~56% of CREZ overlap ancestral domains, ~70 GW of offshore wind advance without a National MSP, and clean energy equipment waste threatens infrastructure not yet equipped to handle it.</li>
     </ul>`,
   },
   "s1-compass": {
@@ -122,6 +130,54 @@ export const MODAL_DATA: Record<string, ModalEntry> = {
     body: `<ul>
       <li><strong>Core Identity:</strong> A pre-competitive collaborative testing ground and learning platform&mdash;neither an energy developer nor a certification scheme.</li>
       <li><strong>Systemic Value:</strong> Generates ground-truthed Philippine models proving how clean energy infrastructure, ecosystems, food production, and local livelihoods reinforce one another.</li>
+    </ul>`,
+  },
+  "pf-1": {
+    tag: "6-Prototype Portfolio · Prototype 1 of 6",
+    title: "RE Hub — Shared Land & Marine Use",
+    body: `<ul>
+      <li><strong>Focus:</strong> Regenerative co-existence across clean energy, food production, ecosystems, and local livelihoods.</li>
+      <li><strong>Early Milestone:</strong> Completed first floating-solar learning visit in Laguna de Bay; prioritized for sustained institutional use across 2027&ndash;2029.</li>
+    </ul>`,
+  },
+  "pf-2": {
+    tag: "6-Prototype Portfolio · Prototype 2 of 6",
+    title: "RE Compass — Ecological & Social Risk Mapping",
+    body: `<ul>
+      <li><strong>Focus:</strong> Open-source geospatial decision support connecting government, scientific, and community data early in siting.</li>
+      <li><strong>Early Milestone:</strong> Beta web app live; NAMRIA sees an opportunity to connect REI&rsquo;s tools to existing government data and standards rather than build another standalone platform.</li>
+    </ul>`,
+  },
+  "pf-3": {
+    tag: "6-Prototype Portfolio · Prototype 3 of 6",
+    title: "Circular RE Futures — Renewable Energy Waste",
+    body: `<ul>
+      <li><strong>Focus:</strong> Planning for end-of-life solar, wind, and storage equipment waste before volumes outpace existing Philippine waste infrastructure.</li>
+      <li><strong>Early Milestone:</strong> Published the <strong>Circular RE Futures white paper</strong>; prioritized alongside RE Hub and RE Compass for sustained use in 2027&ndash;2029.</li>
+    </ul>`,
+  },
+  "pf-4": {
+    tag: "6-Prototype Portfolio · Prototype 4 of 6",
+    title: "Co-Own Energy Futures — Community Co-Ownership",
+    body: `<ul>
+      <li><strong>Focus:</strong> Structured community participation, local agency, and durable shared-benefit models for host communities.</li>
+      <li><strong>Convergence:</strong> Proposed to meet RE Hub and RE Compass in <strong>San Miguel Bay</strong> (currently being scoped).</li>
+    </ul>`,
+  },
+  "pf-5": {
+    tag: "6-Prototype Portfolio · Prototype 5 of 6",
+    title: "Catalytic Capital for Promising Innovations",
+    body: `<ul>
+      <li><strong>Focus:</strong> Directing capital toward high-potential responsible renewable energy innovations and multi-use business models.</li>
+      <li><strong>Current Stage:</strong> Earlier in development than the three lead prototypes; has identified a first pilot opportunity in the <strong>Visayas</strong>.</li>
+    </ul>`,
+  },
+  "pf-6": {
+    tag: "6-Prototype Portfolio · Prototype 6 of 6",
+    title: "Rural Bank RE Financing",
+    body: `<ul>
+      <li><strong>Focus:</strong> Equipping local rural banks to finance decentralized and community-aligned renewable energy projects.</li>
+      <li><strong>Current Stage:</strong> Early design stage as part of the six-prototype portfolio aimed at field-testing all six and advancing at least three into pilots.</li>
     </ul>`,
   },
   "rc-1": {
@@ -229,7 +285,7 @@ export const MODAL_DATA: Record<string, ModalEntry> = {
     tag: "Priority Landscape · Offshore Wind Flagship",
     title: "San Miguel Bay (Integrated Flagship)",
     body: `<ul>
-      <li><strong>Multi-Prototype Convergence:</strong> Integrates RE Compass participatory fisheries and coastal mapping, RE Hub regenerative marine spatial planning and ecosystem-based adaptation, and Co-Own Energy Futures benefit-sharing.</li>
+      <li><strong>Multi-Prototype Convergence (Being Scoped):</strong> Proposed meeting point uniting RE Compass participatory fisheries and coastal mapping, RE Hub regenerative marine spatial planning, and Co-Own Energy Futures benefit-sharing.</li>
       <li><strong>Local Coalition:</strong> Builds on existing local capabilities alongside NFR, ISO, host LGUs, conservation specialists, and academic partners (e.g., CBSUA).</li>
     </ul>`,
   },
@@ -336,27 +392,33 @@ export const AUDIENCE_LENS_COPY: Record<AudienceLens, string> = {
 };
 
 export const SPEAKER_NOTES: string[] = [
-  `<strong>Slide 1 — Overview:</strong><br><br>
-   Welcome fellow REI-PH members and the Tara Climate Foundation Philippines team. Today&rsquo;s briefing provides a high-level overview of <strong>RE Compass</strong> and <strong>RE Hub</strong> and our 2027 roadmap.<br><br>
-   <em>Key framing:</em> As the Philippines accelerates toward 35% RE by 2030 and 50% by 2040, spatial fragmentation&mdash;56% CREZ overlap with ancestral domains and ~70 GW of offshore wind advancing without a National Marine Spatial Plan&mdash;creates avoidable friction. REI Philippines unites 50+ organizations to shift clean energy from <em>least-cost</em> extraction to <em>most-benefit</em> stewardship.`,
-  `<strong>Slide 2 — RE Compass:</strong><br><br>
+  `<strong>Slide 1 — Overview &amp; REI History:</strong><br><br>
+   Welcome fellow REI-PH members and the Tara Climate Foundation Philippines team. Launched in <strong>India in 2021</strong> and the <strong>Philippines in 2023</strong>, REI brings developers, financiers, manufacturers, buyers, civil society, and policymakers together&mdash;now <strong>50+ organizations</strong> in the Philippines.<br><br>
+   <em>Philippines-first regional framing:</em> Demonstrating what works in the Philippines informs Southeast Asia&mdash;exploring how Singapore-based financiers, buyers, and infrastructure providers can support responsible practices, with Indonesia or Malaysia as possible future country initiatives.`,
+  `<strong>Slide 2 — Full 6-Prototype Portfolio &amp; Equipment Waste:</strong><br><br>
+   Frame our six Philippine prototypes honestly: progress so far is primarily stronger collaboration, shared risk understanding, and prototype design&mdash;not yet impact at scale.<br><br>
+   &bull; Early milestones: RE Hub&rsquo;s first floating-solar site visit, beta RE Compass app, and the <strong>Circular RE Futures</strong> white paper addressing equipment waste.<br>
+   &bull; Financing prototypes are earlier in development (one identifying a first pilot in the Visayas).<br>
+   &bull; Portfolio target: <strong>field-test all 6 prototypes and move at least 3 into pilots</strong>.`,
+  `<strong>Slide 3 — RE Compass:</strong><br><br>
    RE Compass is Layer 1 (Spatial Foundation)&mdash;public-interest geospatial infrastructure and shared data governance.<br><br>
    &bull; Unifies fragmented agency data across DOE, DENR, NAMRIA, NCIP, and LGUs.<br>
    &bull; Built for collaborative navigation, triangulating <em>Technical Truth</em>, <em>Lived Truth</em>, and <em>Scientific Truth</em>.<br>
    &bull; Protects sensitive community and commercial data via 4-tier CARE/OCAP confidentiality and anchors as an open-source Thematic Node within <strong>NAMRIA&rsquo;s Philippine Geoportal (NSDI)</strong>.`,
-  `<strong>Slide 3 — RE Hub:</strong><br><br>
+  `<strong>Slide 4 — RE Hub:</strong><br><br>
    RE Hub is Layer 2 (Site Innovation)&mdash;a pre-competitive testing ground proving how clean energy, ecosystems, food systems, and livelihoods reinforce one another.<br><br>
    &bull; Powered by the <strong>Hybrid Learning Matrix</strong> (<em>Emerging &rarr; Regenerative</em>) and Philippine co-use parameters (DAO 2023-08 2% cap, <em>Solar Gulayan</em> LER &gt; 1.0, 39 OSW GIS layers).<br>
-   &bull; 2026 Laguna de Bay field proof surfaced key insights on lake ecology, artisanal fisher inclusion, and SUC monitoring.<br>
+   &bull; April 2026 Laguna de Bay field proof surfaced key insights on lake ecology, artisanal fisher inclusion, and SUC monitoring.<br>
    &bull; Expanding LGU capacity through the <strong>LGU Negotiation Playbook</strong>.`,
-  `<strong>Slide 4 — Synergy &amp; Priority Landscapes:</strong><br><br>
+  `<strong>Slide 5 — Synergy &amp; Priority Landscapes:</strong><br><br>
    Highlight the 3-step REI-PH stack: <strong>RE Compass</strong> (<em>Where to Build</em>) &rarr; <strong>RE Hub</strong> (<em>How to Co-Design</em>) &rarr; <strong>Co-Own &amp; Finance</strong> (<em>Shared Value</em>).<br><br>
-   Use the Landscape Filter to spotlight <strong>San Miguel Bay</strong> (integrated OSW flagship), <strong>Guimaras Strait</strong> (OSW corridor), <strong>Laguna de Bay</strong> (floating solar testbed), and <strong>Mindanao &amp; Coastal/Island LGUs</strong>.`,
-  `<strong>Slide 5 — 2027 Roadmap:</strong><br><br>
-   Walk through our focused 2027 priorities using the Workstream and Horizon filters:<br>
-   &bull; <strong>RE Compass:</strong> H1 user-validated MVP &amp; journey mapping &rarr; NAMRIA &amp; agency data governance &rarr; H2 priority corridor pilots.<br>
-   &bull; <strong>RE Hub:</strong> H1 Hybrid Learning Framework v2 with IUCN &amp; SUCs &rarr; San Miguel Bay flagship &amp; 4-site portfolio &rarr; H2 LGU Negotiation Playbook &amp; multi-use standards.`,
-  `<strong>Slide 6 — Collaboration &amp; Discussion:</strong><br><br>
-   Invite dialogue across REI-PH Coalition Members and Philanthropic &amp; Funding Partners, anchored on our shared 2027 measure of success: <strong>measurable decision influence</strong>.<br><br>
+   Use the Landscape Filter to spotlight <strong>San Miguel Bay</strong> (proposed 3-prototype convergence, currently being scoped), <strong>Guimaras Strait</strong> (OSW corridor), <strong>Laguna de Bay</strong> (floating solar testbed), and <strong>Mindanao &amp; Coastal/Island LGUs</strong>.`,
+  `<strong>Slide 6 — 2027&ndash;2029 Institutional Horizon &amp; Secretariat Role:</strong><br><br>
+   REI-PH is moving from designing prototypes to testing them in the field and building a lasting institutional presence for <strong>2027&ndash;2029</strong>.<br><br>
+   &bull; Prioritizes putting <strong>RE Hub, RE Compass, and Circular RE Futures</strong> into sustained use.<br>
+   &bull; Coordinated by the <strong>REI Secretariat</strong>, with regional and institutional partners helping put the tools and standards into practice.<br>
+   &bull; Use the Workstream and Horizon filters to walk through near-term 2027 H1/H2 milestones.`,
+  `<strong>Slide 7 — Collaboration &amp; Discussion:</strong><br><br>
+   Invite dialogue across REI-PH Coalition Members and Philanthropic &amp; Funding Partners, anchored on our shared measure of success: <strong>measurable decision influence</strong>.<br><br>
    Capture live alignment points directly in the <strong>Live Discussion &amp; Notes</strong> panel on the right.`,
 ];

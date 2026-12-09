@@ -63,7 +63,7 @@ export function SlideCollaboration({
       data-hash="collaboration"
     >
       <div className="print-slide-header">
-        <span className="mono-tag tag-green">06 / 06 · Collaboration</span>
+        <span className="mono-tag tag-green">07 / 07 · Collaboration</span>
         <ReiLogo logoSrc={logoSrc} onTriggerUpload={onTriggerLogoUpload} />
       </div>
 

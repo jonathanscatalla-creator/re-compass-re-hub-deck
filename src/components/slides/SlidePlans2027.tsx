@@ -39,15 +39,82 @@ export function SlidePlans2027({
   return (
     <section
       className={`slide${isActive ? " active" : ""}`}
-      id="slide-4"
+      id="slide-5"
       data-hash="plans-2027"
     >
       <div className="print-slide-header">
-        <span className="mono-tag tag-blue">05 / 06 · 2027 Roadmap</span>
+        <span className="mono-tag tag-blue">06 / 07 · 2027–2029 Horizon</span>
         <ReiLogo logoSrc={logoSrc} onTriggerUpload={onTriggerLogoUpload} />
       </div>
 
       <div className="s5-layout">
+        {/* 2027–2029 INSTITUTIONAL HORIZON & SECRETARIAT ROLE BANNER */}
+        <div
+          className="bento-tile hub-tile"
+          style={{
+            padding: "14px 24px",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "20px",
+            flexShrink: 0,
+            background: "linear-gradient(135deg, #192B41 0%, #015193 100%)",
+          }}
+        >
+          <div style={{ flex: 1.5 }}>
+            <span
+              className="mono-tag tag-dark-green"
+              style={{ marginBottom: "4px" }}
+            >
+              2027&ndash;2029 INSTITUTIONAL HORIZON &bull; FROM PROTOTYPES TO SUSTAINED USE
+            </span>
+            <p
+              style={{
+                fontSize: "16.5px",
+                color: "#E6F0F8",
+                lineHeight: 1.35,
+                margin: 0,
+              }}
+            >
+              Building a lasting institutional presence that puts{" "}
+              <strong>RE Hub, RE Compass, and Circular RE Futures</strong>{" "}
+              into sustained use across priority Philippine landscapes.
+            </p>
+          </div>
+          <div
+            style={{
+              flex: 0.9,
+              background: "rgba(255,255,255,0.12)",
+              borderRadius: "10px",
+              padding: "10px 14px",
+              borderLeft: "4px solid var(--green)",
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: "12px",
+                color: "#A6F04A",
+                textTransform: "uppercase",
+                marginBottom: "2px",
+              }}
+            >
+              REI Secretariat &amp; Partners
+            </div>
+            <p
+              style={{
+                fontSize: "14.5px",
+                color: "var(--white)",
+                lineHeight: 1.32,
+                margin: 0,
+              }}
+            >
+              <strong>REI Secretariat</strong> coordinates the work while
+              regional &amp; institutional partners put tools into practice.
+            </p>
+          </div>
+        </div>
+
         {/* DUAL FILTER BAR: WORKSTREAM + HORIZON */}
         <div className="s5-filters">
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>

@@ -19,6 +19,7 @@ import { SlideDetailModal } from "@/components/SlideDetailModal";
 import { SpeakerNotesDrawer } from "@/components/SpeakerNotesDrawer";
 import { FacilitatorInboxDrawer } from "@/components/FacilitatorInboxDrawer";
 import { SlideOverview } from "@/components/slides/SlideOverview";
+import { SlidePortfolio } from "@/components/slides/SlidePortfolio";
 import { SlideReCompass } from "@/components/slides/SlideReCompass";
 import { SlideReHub } from "@/components/slides/SlideReHub";
 import { SlideSynergy } from "@/components/slides/SlideSynergy";
@@ -313,32 +314,38 @@ export function StageShell() {
               onTriggerLogoUpload={triggerLogoUpload}
               onOpenModal={openModal}
             />
-            <SlideReCompass
+            <SlidePortfolio
               isActive={currentSlide === 1}
               logoSrc={logoSrc}
               onTriggerLogoUpload={triggerLogoUpload}
               onOpenModal={openModal}
             />
-            <SlideReHub
+            <SlideReCompass
               isActive={currentSlide === 2}
               logoSrc={logoSrc}
               onTriggerLogoUpload={triggerLogoUpload}
               onOpenModal={openModal}
             />
-            <SlideSynergy
+            <SlideReHub
               isActive={currentSlide === 3}
               logoSrc={logoSrc}
               onTriggerLogoUpload={triggerLogoUpload}
               onOpenModal={openModal}
             />
-            <SlidePlans2027
+            <SlideSynergy
               isActive={currentSlide === 4}
               logoSrc={logoSrc}
               onTriggerLogoUpload={triggerLogoUpload}
               onOpenModal={openModal}
             />
-            <SlideCollaboration
+            <SlidePlans2027
               isActive={currentSlide === 5}
+              logoSrc={logoSrc}
+              onTriggerLogoUpload={triggerLogoUpload}
+              onOpenModal={openModal}
+            />
+            <SlideCollaboration
+              isActive={currentSlide === 6}
               logoSrc={logoSrc}
               onTriggerLogoUpload={triggerLogoUpload}
               onOpenModal={openModal}

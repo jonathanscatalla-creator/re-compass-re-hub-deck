@@ -26,7 +26,7 @@ export function SlideOverview({
       data-hash="overview"
     >
       <div className="print-slide-header">
-        <span className="mono-tag tag-navy">01 / 06 · Overview</span>
+        <span className="mono-tag tag-navy">01 / 07 · Overview &amp; REI History</span>
         <ReiLogo logoSrc={logoSrc} onTriggerUpload={onTriggerLogoUpload} />
       </div>
 
@@ -35,24 +35,23 @@ export function SlideOverview({
         <div
           className="bento-tile hub-tile"
           style={{
-            padding: "28px 34px",
+            padding: "24px 32px",
             justifyContent: "space-between",
-            flex: 0.92,
+            flex: 0.96,
           }}
         >
           <div>
             <span
               className="mono-tag tag-dark-green"
-              style={{ marginBottom: "12px" }}
+              style={{ marginBottom: "10px" }}
             >
-              REI PHILIPPINES &bull; BRIEFING FOR MEMBERS &amp; TARA CLIMATE
-              FOUNDATION
+              REI PHILIPPINES &bull; LAUNCHED INDIA 2021 &middot; PHILIPPINES 2023 &middot; 50+ ORGANIZATIONS
             </span>
             <h1
               style={{
-                fontSize: "46px",
+                fontSize: "44px",
                 letterSpacing: "-0.4px",
-                marginBottom: "10px",
+                marginBottom: "8px",
               }}
             >
               From Rapid to Responsible: RE Compass &amp; RE Hub
@@ -60,23 +59,24 @@ export function SlideOverview({
             <p
               style={{
                 fontFamily: "'Nunito Sans', sans-serif",
-                fontSize: "20px",
+                fontSize: "19px",
                 color: "#E6F0F8",
-                lineHeight: 1.42,
-                maxWidth: "1240px",
+                lineHeight: 1.4,
+                maxWidth: "1260px",
               }}
             >
               Advancing the Philippines&rsquo; <strong>35% RE by 2030</strong>{" "}
-              and <strong>50% by 2040</strong> mandate through shared spatial
-              intelligence and regenerative multi-use design&mdash;backed by a{" "}
-              <strong>50+ organization</strong> coalition.
+              and <strong>50% by 2040</strong> mandate by uniting developers,
+              financiers, manufacturers, buyers, civil society, and policymakers
+              to address community, ecological, and equipment-waste risks from
+              the start.
             </p>
           </div>
           <div
             style={{
               borderTop: "1px solid rgba(255,255,255,0.18)",
-              paddingTop: "14px",
-              marginTop: "12px",
+              paddingTop: "12px",
+              marginTop: "10px",
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
@@ -85,16 +85,18 @@ export function SlideOverview({
           >
             <p
               style={{
-                fontSize: "18px",
+                fontSize: "16.5px",
                 color: "var(--atmo-blue)",
                 fontWeight: 600,
               }}
             >
-              Shifting clean energy from <em>least-cost</em> extraction to{" "}
-              <em>most-benefit</em> stewardship.
+              <strong>Philippines-First Regional Strategy:</strong> Demonstrating
+              what works in PH to inform Southeast Asia&mdash;exploring
+              Singapore-based financiers, buyers &amp; infrastructure, with
+              Indonesia or Malaysia as possible future initiatives.
             </p>
-            <span className="mono-tag tag-dark-blue">
-              HIGH-LEVEL OVERVIEW &amp; 2027 PLANS
+            <span className="mono-tag tag-dark-blue" style={{ flexShrink: 0 }}>
+              OVERVIEW &amp; 2027&ndash;2029 PLANS
             </span>
           </div>
         </div>
