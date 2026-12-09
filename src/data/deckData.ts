@@ -420,5 +420,5 @@ export const SPEAKER_NOTES: string[] = [
    &bull; Use the Workstream and Horizon filters to walk through near-term 2027 H1/H2 milestones.`,
   `<strong>Slide 7 — Collaboration &amp; Discussion:</strong><br><br>
    Invite dialogue across REI-PH Coalition Members and Philanthropic &amp; Funding Partners, anchored on our shared measure of success: <strong>measurable decision influence</strong>.<br><br>
-   Capture live alignment points directly in the <strong>Live Discussion &amp; Notes</strong> panel on the right.`,
+   Participants can click any card to submit questions or comments directly to the facilitator.`,
 ];
